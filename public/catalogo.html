@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Catálogo Artesanal Premium | PATAC México</title>
     
     <meta name="description" content="Descubre piezas únicas con diseño 3D interactivo. Cada compra apoya directamente a artesanos indígenas de México.">
@@ -1612,6 +1612,55 @@
             color: rgba(255,255,255,0.6);
             font-size: 0.9rem;
         }
+
+        /* =========================================
+   FIX RESPONSIVE MÓVIL - SIN AFECTAR DESKTOP
+========================================= */
+
+@media (max-width: 768px) {
+  /* Evita scroll horizontal en todo el documento */
+  body {
+    overflow-x: hidden;
+  }
+  
+  /* Fuerza que el grid se ajuste al ancho disponible */
+  .products-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
+    gap: 2rem !important;
+  }
+  
+  /* Asegura que las tarjetas no excedan el ancho del contenedor */
+  .product-card-3d {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  
+  /* Corrige el contenedor principal que puede causar overflow */
+  .catalog-layout {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+  
+  /* Ajusta el contenedor de filtros cuando está activo en móvil */
+  .catalog-filters.active {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    padding: 1rem !important;
+  }
+  
+  /* Asegura que el hero no cause overflow */
+  .hero-content {
+    padding: 1rem !important;
+    max-width: 100% !important;
+  }
+  
+  /* Ajusta el título en móvil para que no desborde */
+  .proyectos-hero-title {
+    font-size: clamp(2rem, 8vw, 2.8rem) !important;
+    word-break: break-word;
+  }
+}
+
     </style>
 </head>
 <body data-lang="es">
