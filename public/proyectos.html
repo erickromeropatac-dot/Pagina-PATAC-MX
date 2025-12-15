@@ -9,12 +9,12 @@
     <meta property="og:title" content="Proyectos - PATAC México">
     <meta property="og:description" content="Proyectos que transforman vidas y preservan culturas artesanas de México">
     <meta property="og:image" content="https://patac.mx/assets/images/proyectos/og-image.jpg">
-    
+
     <!-- Prefetch de páginas críticas -->
     <link rel="prefetch" href="artesanos.html">
     <link rel="prefetch" href="voluntariado.html">
     <link rel="prefetch" href="index.html">
-    
+
     <title>Proyectos que Transforman Vidas - PATAC México</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -28,7 +28,8 @@
             <a href="index.html" class="nav-logo" aria-label="PATAC México - Inicio">PATAC</a>
             <ul class="nav-links" role="menubar">
                 <li role="none"><a href="index.html" role="menuitem">Inicio</a></li>
-                <li role="none"><a href="proyectos.html" class="active" role="menuitem" aria-current="page">Proyectos</a></li>
+                <li role="none"><a href="proyectos.html" class="active" role="menuitem"
+                        aria-current="page">Proyectos</a></li>
                 <li role="none"><a href="artesanos.html" role="menuitem">Artesanos</a></li>
                 <li role="none"><a href="voluntariado.html" role="menuitem">Voluntariado</a></li>
                 <li role="none"><a href="transparencia.html" role="menuitem">Transparencia</a></li>
@@ -45,7 +46,8 @@
     <aside class="nav-sidebar" id="navSidebar" role="complementary" aria-label="Menú móvil">
         <div class="nav-sidebar-header">
             <div class="nav-sidebar-logo">PATAC</div>
-            <button class="nav-sidebar-close" id="navSidebarClose" aria-label="Cerrar menú" aria-expanded="false">&times;</button>
+            <button class="nav-sidebar-close" id="navSidebarClose" aria-label="Cerrar menú"
+                aria-expanded="false">&times;</button>
         </div>
         <ul class="nav-sidebar-links">
             <li><a href="index.html">Inicio</a></li>
@@ -61,9 +63,12 @@
     <!-- Quick Navigation -->
     <nav class="quick-nav" role="navigation" aria-label="Navegación rápida">
         <ul class="quick-nav-list">
-            <li class="quick-nav-item"><a href="#proyectos-activos" class="quick-nav-link active" aria-label="Proyectos activos"><span class="quick-nav-tooltip">Proyectos Activos</span></a></li>
-            <li class="quick-nav-item"><a href="#contenido-cultural" class="quick-nav-link" aria-label="Contenido cultural"><span class="quick-nav-tooltip">Cultura</span></a></li>
-            <li class="quick-nav-item"><a href="#proyectos-completados" class="quick-nav-link" aria-label="Proyectos completados"><span class="quick-nav-tooltip">Impacto</span></a></li>
+            <li class="quick-nav-item"><a href="#proyectos-activos" class="quick-nav-link active"
+                    aria-label="Proyectos activos"><span class="quick-nav-tooltip">Proyectos Activos</span></a></li>
+            <li class="quick-nav-item"><a href="#contenido-cultural" class="quick-nav-link"
+                    aria-label="Contenido cultural"><span class="quick-nav-tooltip">Cultura</span></a></li>
+            <li class="quick-nav-item"><a href="#proyectos-completados" class="quick-nav-link"
+                    aria-label="Proyectos completados"><span class="quick-nav-tooltip">Impacto</span></a></li>
         </ul>
     </nav>
 
@@ -231,7 +236,8 @@
     </section>
 
     <!-- Proyectos Completados Section -->
-    <section class="section home-testimonials" id="proyectos-completados" role="region" aria-label="Proyectos completados">
+    <section class="section home-testimonials" id="proyectos-completados" role="region"
+        aria-label="Proyectos completados">
         <div class="container">
             <header class="section-header">
                 <div class="section-badge">
@@ -255,7 +261,8 @@
                             espacio de exhibición y un pequeño museo cultural.
                         </p>
                         <div class="mt-4">
-                            <a href="impacto.html#centro-san-juan" class="btn btn-sm btn-outline" aria-label="Ver caso de éxito">
+                            <a href="impacto.html#centro-san-juan" class="btn btn-sm btn-outline"
+                                aria-label="Ver caso de éxito">
                                 <i class="fas fa-external-link-alt" aria-hidden="true"></i> Ver caso de éxito
                             </a>
                         </div>
@@ -271,7 +278,8 @@
                             Tasa de repago del 98% y creación de 85 nuevos empleos sostenibles.
                         </p>
                         <div class="mt-4">
-                            <a href="impacto.html#capital-semilla" class="btn btn-sm btn-outline" aria-label="Ver reporte de impacto">
+                            <a href="impacto.html#capital-semilla" class="btn btn-sm btn-outline"
+                                aria-label="Ver reporte de impacto">
                                 <i class="fas fa-chart-line" aria-hidden="true"></i> Ver reporte
                             </a>
                         </div>
@@ -287,7 +295,8 @@
                             80% de los graduados ahora tiene su propio negocio o trabaja en cooperativas.
                         </p>
                         <div class="mt-4">
-                            <a href="impacto.html#escuela-textil" class="btn btn-sm btn-outline" aria-label="Ver galería de graduados">
+                            <a href="impacto.html#escuela-textil" class="btn btn-sm btn-outline"
+                                aria-label="Ver galería de graduados">
                                 <i class="fas fa-graduation-cap" aria-hidden="true"></i> Ver graduados
                             </a>
                         </div>
@@ -470,7 +479,7 @@
         function setupScrollSpy() {
             const sections = document.querySelectorAll('.section');
             const navLinks = document.querySelectorAll('.quick-nav-link');
-            
+
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -484,7 +493,7 @@
                     }
                 });
             }, { threshold: 0.5 });
-            
+
             sections.forEach(section => observer.observe(section));
         }
 
@@ -884,7 +893,9 @@
 
         // ==================== MODAL ====================
         function openProjectModal(projectId) {
-            const project = AppState.projects.find(p => p.idProyecto === projectId);
+            // Convertir a número para comparación correcta
+            const numericId = parseInt(projectId);
+            const project = AppState.projects.find(p => p.idProyecto === numericId);
 
             if (!project) {
                 console.error('Proyecto no encontrado:', projectId);
@@ -947,7 +958,7 @@
             AppState.modalOpen = true;
             document.body.style.overflow = 'hidden';
             DOM.modalClose.setAttribute('aria-expanded', 'true');
-            
+
             // Update URL para SEO y sharing
             history.pushState(null, '', `?proyecto=${projectId}`);
         }

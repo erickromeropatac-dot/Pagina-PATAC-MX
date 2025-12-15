@@ -1,4 +1,4 @@
-// api/sheets-db.js - Base de Datos Compatible con Vercel
+// api/sheets-db.js - V2 FINAL OPTIMIZADA
 const { google } = require('googleapis');
 
 class SheetsDB {
@@ -6,53 +6,146 @@ class SheetsDB {
     this.spreadsheetId = spreadsheetId;
     this.sheets = null;
     this.auth = null;
+    
+    // ✅ Sistema de caché inteligente
+    this.cache = new Map();
+    this.cacheTimeout = 5 * 60 * 1000; // 5 minutos
+    
+    // ✅ Pool de conexiones reutilizables
+    this.connectionPromise = null;
   }
 
   async connect() {
-    let credentials;
-    let authMethod = 'unknown';
+    // ✅ OPTIMIZACIÓN: Reutiliza la conexión existente
+    if (this.connectionPromise) return this.connectionPromise;
 
-    try {
-      // PRIORIDAD 1: Variables individuales (RECOMENDADO para Vercel)
-      if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
-        credentials = {
-          client_email: process.env.GOOGLE_CLIENT_EMAIL,
-          private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'), // Convertir \n literales a saltos reales
-        };
-        authMethod = 'Variables individuales (GOOGLE_CLIENT_EMAIL + GOOGLE_PRIVATE_KEY)';
-      }
-      // PRIORIDAD 2: JSON completo como string
-      else if (process.env.SERVICE_ACCOUNT_JSON) {
-        credentials = JSON.parse(process.env.SERVICE_ACCOUNT_JSON);
-        authMethod = 'SERVICE_ACCOUNT_JSON (JSON completo)';
-      }
-      // PRIORIDAD 3: Archivo local (solo desarrollo)
-      else {
-        credentials = require('./service-account.json');
-        authMethod = 'service-account.json (archivo local)';
-      }
+    this.connectionPromise = (async () => {
+      try {
+        let credentials;
+        let authMethod = 'unknown';
 
-      this.auth = new google.auth.GoogleAuth({
-        credentials,
-        scopes: [
-          'https://www.googleapis.com/auth/spreadsheets',
-          'https://www.googleapis.com/auth/drive'
-        ]
-      });
-      
-      this.sheets = google.sheets({ version: 'v4', auth: this.auth });
-      console.log(`✅ Conectado a Google Sheets API usando: ${authMethod}`);
-      
-      return { success: true, method: authMethod };
-    } catch (error) {
-      console.error('❌ Error en connect():', error.message);
-      throw new Error(`Error de autenticación: ${error.message}`);
-    }
+        // PRIORIDAD 1: Variables individuales (RECOMENDADO Vercel)
+        if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
+          credentials = {
+            client_email: process.env.GOOGLE_CLIENT_EMAIL,
+            private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+          };
+          authMethod = 'ENV Variables (PRODUCTION)';
+        }
+        // PRIORIDAD 2: JSON completo
+        else if (process.env.SERVICE_ACCOUNT_JSON) {
+          credentials = JSON.parse(process.env.SERVICE_ACCOUNT_JSON);
+          authMethod = 'SERVICE_ACCOUNT_JSON';
+        }
+        // PRIORIDAD 3: Archivo local (desarrollo)
+        else {
+          credentials = require('./service-account.json');
+          authMethod = 'Local File (DEV)';
+        }
+
+        this.auth = new google.auth.GoogleAuth({
+          credentials,
+          scopes: ['https://www.googleapis.com/auth/spreadsheets']
+        });
+        
+        this.sheets = google.sheets({ version: 'v4', auth: this.auth });
+        console.log(`✅ Google Sheets Connected: ${authMethod}`);
+        
+        return { success: true, method: authMethod };
+      } catch (error) {
+        console.error('❌ AUTH ERROR:', error.message);
+        this.connectionPromise = null; // Reset para retry
+        throw new Error(`Google Sheets Auth Failed: ${error.message}`);
+      }
+    })();
+
+    return this.connectionPromise;
   }
 
-  // 📖 LEER TODOS
+  // ✅ Normalización robusta de datos
+  normalizeData(data, sheetName) {
+    const normalized = { ...data };
+
+    // Convierte strings numéricos
+    const numericFields = ['edad', 'impactoEconomico', 'precio', 'stock', 
+                          'metaEconomica', 'recaudado', 'ordenVisualizacion', 
+                          'horasContribuidas', 'idArtesano', 'idProducto', 
+                          'idProyecto', 'idVoluntario'];
+    
+    numericFields.forEach(field => {
+      if (data[field] !== undefined && data[field] !== null && data[field] !== '') {
+        normalized[field] = parseInt(data[field]) || 0;
+      }
+    });
+
+    // Maneja casos especiales
+    if (data.lenguaOriginaria === 'N/A' || data.lenguaOriginaria === '') {
+      normalized.lenguaOriginaria = null;
+    }
+
+    // Parsea fechas si existen
+    if (data.fechaInicio) normalized.fechaInicio = new Date(data.fechaInicio);
+    if (data.fechaFin) normalized.fechaFin = new Date(data.fechaFin);
+
+    // Valida URLs
+    if (data.urlFoto === '') normalized.urlFoto = '/placeholder.jpg';
+    if (data.urlImagenPrincipal === '') normalized.urlImagenPrincipal = '/placeholder.jpg';
+
+    // Calcula campos derivados para proyectos
+    if (sheetName === 'proyectos') {
+      const recaudado = normalized.recaudado || 0;
+      const meta = normalized.metaEconomica || 1;
+      normalized.porcentajeAvance = Math.min(Math.round((recaudado / meta) * 100), 100);
+    }
+
+    // Marca disponibilidad de productos
+    if (sheetName === 'productos') {
+      normalized.disponible = normalized.stock > 0;
+    }
+
+    return normalized;
+  }
+
+  // ✅ Sistema de caché con invalidación
+  getCacheKey(sheetName) {
+    return `${sheetName}_data`;
+  }
+
+  setCache(sheetName, data) {
+    this.cache.set(this.getCacheKey(sheetName), {
+      data: data.map(item => this.normalizeData(item, sheetName)),
+      timestamp: Date.now()
+    });
+  }
+
+  getCache(sheetName) {
+    const cached = this.cache.get(this.getCacheKey(sheetName));
+    if (!cached) return null;
+    
+    // Invalida caché expirado
+    if (Date.now() - cached.timestamp > this.cacheTimeout) {
+      this.cache.delete(this.getCacheKey(sheetName));
+      return null;
+    }
+    
+    return cached.data;
+  }
+
+  invalidateCache(sheetName) {
+    this.cache.delete(this.getCacheKey(sheetName));
+    console.log(`🗑️ Cache invalidated: ${sheetName}`);
+  }
+
+  // 📖 LEER TODOS (con caché)
   async getAll(sheetName = 'artesanos') {
     try {
+      // Retorna caché si válido
+      const cached = this.getCache(sheetName);
+      if (cached) {
+        console.log(`📦 Cache HIT: ${sheetName} (${cached.length} records)`);
+        return cached;
+      }
+
       await this.connect();
       const response = await this.sheets.spreadsheets.values.get({
         spreadsheetId: this.spreadsheetId,
@@ -61,7 +154,7 @@ class SheetsDB {
 
       const rows = response.data.values;
       if (!rows || rows.length === 0) {
-        console.log(`⚠️ No hay datos en la hoja: ${sheetName}`);
+        console.log(`⚠️ Empty: ${sheetName}`);
         return [];
       }
 
@@ -69,16 +162,18 @@ class SheetsDB {
       const data = rows.slice(1).map(row => {
         const obj = {};
         headers.forEach((header, index) => {
-          obj[header] = row[index] || '';
+          obj[header] = row[index] || null;
         });
         return obj;
       });
 
-      console.log(`✅ ${data.length} registros leídos de ${sheetName}`);
-      return data;
+      this.setCache(sheetName, data);
+      console.log(`✅ Fetched: ${sheetName} (${data.length} records)`);
+      return this.getCache(sheetName);
+      
     } catch (error) {
-      console.error(`❌ Error en getAll(${sheetName}):`, error.message);
-      throw error;
+      console.error(`❌ getAll(${sheetName}):`, error.message);
+      throw new Error(`Failed to fetch ${sheetName}: ${error.message}`);
     }
   }
 
@@ -87,30 +182,60 @@ class SheetsDB {
     try {
       const all = await this.getAll(sheetName);
       
-      const idField = {
+      const idFieldMap = {
         'artesanos': 'idArtesano',
         'productos': 'idProducto',
         'proyectos': 'idProyecto',
         'voluntarios': 'idVoluntario',
-        'articulosBlog': 'idArticulo'
-      }[sheetName] || 'idArtesano';
+        'articulosBlog': 'idArticulo',
+        'productos_imagenes': 'idImagen',
+        'proyectos_imagenes': 'idImagen',
+        'informes': 'año'
+      };
       
-      const found = all.find(item => item[idField] == id);
+      const idField = idFieldMap[sheetName] || 'id';
       
-      if (found) {
-        console.log(`✅ Registro encontrado en ${sheetName}: ${id}`);
-      } else {
-        console.log(`⚠️ Registro NO encontrado en ${sheetName}: ${id}`);
+      const found = all.find(item => 
+        String(item[idField]).trim() === String(id).trim()
+      );
+      
+      if (!found) {
+        console.log(`⚠️ Not found: ${sheetName}#${id}`);
+        return null;
       }
       
+      console.log(`✅ Found: ${sheetName}#${id}`);
       return found;
+      
     } catch (error) {
-      console.error(`❌ Error en getById(${id}, ${sheetName}):`, error.message);
+      console.error(`❌ getById(${id}, ${sheetName}):`, error.message);
       throw error;
     }
   }
 
-  // ➕ CREAR NUEVO REGISTRO
+  // 🔍 BUSCAR POR RELACIÓN
+  async getByRelationId(relationId, relationField, sheetName) {
+    try {
+      const all = await this.getAll(sheetName);
+      const filtered = all.filter(item => 
+        String(item[relationField]) === String(relationId)
+      );
+      
+      // Ordena por ordenVisualizacion si existe
+      if (filtered.length > 0 && filtered[0].ordenVisualizacion !== undefined) {
+        filtered.sort((a, b) => a.ordenVisualizacion - b.ordenVisualizacion);
+      }
+      
+      console.log(`✅ Found ${filtered.length} related in ${sheetName}`);
+      return filtered;
+      
+    } catch (error) {
+      console.error(`❌ getByRelationId(${relationId}, ${sheetName}):`, error.message);
+      throw error;
+    }
+  }
+
+  // ➕ CREAR REGISTRO
   async create(data, sheetName = 'artesanos') {
     try {
       await this.connect();
@@ -121,7 +246,13 @@ class SheetsDB {
       });
       const headers = headersResponse.data.values[0];
 
-      const row = headers.map(header => data[header] || '');
+      const row = headers.map(header => {
+        const value = data[header];
+        if (typeof value === 'object' && value !== null) {
+          return JSON.stringify(value);
+        }
+        return value !== undefined ? String(value) : '';
+      });
 
       await this.sheets.spreadsheets.values.append({
         spreadsheetId: this.spreadsheetId,
@@ -130,10 +261,12 @@ class SheetsDB {
         resource: { values: [row] },
       });
 
-      console.log(`✅ Nuevo registro creado en ${sheetName}`);
+      this.invalidateCache(sheetName);
+      console.log(`✅ Created in ${sheetName}`);
       return data;
+      
     } catch (error) {
-      console.error(`❌ Error en create(${sheetName}):`, error.message);
+      console.error(`❌ create(${sheetName}):`, error.message);
       throw error;
     }
   }
@@ -143,17 +276,20 @@ class SheetsDB {
     try {
       await this.connect();
       
-      const idField = {
+      const idFieldMap = {
         'artesanos': 'idArtesano',
         'productos': 'idProducto',
-        'proyectos': 'idProyecto'
-      }[sheetName] || 'idArtesano';
+        'proyectos': 'idProyecto',
+        'voluntarios': 'idVoluntario',
+        'consultas': 'timestamp'
+      };
       
+      const idField = idFieldMap[sheetName] || 'id';
       const all = await this.getAll(sheetName);
-      const recordIndex = all.findIndex(item => item[idField] == id);
+      const recordIndex = all.findIndex(item => String(item[idField]) === String(id));
       
       if (recordIndex === -1) {
-        throw new Error(`Registro con ID ${id} no encontrado en ${sheetName}`);
+        throw new Error(`Record ${id} not found in ${sheetName}`);
       }
 
       const headersResponse = await this.sheets.spreadsheets.values.get({
@@ -164,11 +300,11 @@ class SheetsDB {
 
       const rowIndex = recordIndex + 2;
       const range = `${sheetName}!A${rowIndex}:Z${rowIndex}`;
-
       const currentRow = all[recordIndex];
-      const updatedRow = headers.map(header => {
-        return updates[header] !== undefined ? updates[header] : currentRow[header];
-      });
+      
+      const updatedRow = headers.map(header => 
+        updates[header] !== undefined ? String(updates[header]) : String(currentRow[header] || '')
+      );
 
       await this.sheets.spreadsheets.values.update({
         spreadsheetId: this.spreadsheetId,
@@ -177,10 +313,12 @@ class SheetsDB {
         resource: { values: [updatedRow] },
       });
 
-      console.log(`✅ Registro actualizado en ${sheetName}`);
+      this.invalidateCache(sheetName);
+      console.log(`✅ Updated ${sheetName}#${id}`);
       return { ...currentRow, ...updates };
+      
     } catch (error) {
-      console.error(`❌ Error en update(${id}, ${sheetName}):`, error.message);
+      console.error(`❌ update(${id}, ${sheetName}):`, error.message);
       throw error;
     }
   }
@@ -190,26 +328,42 @@ class SheetsDB {
     try {
       await this.connect();
       
-      const idField = {
+      const idFieldMap = {
         'artesanos': 'idArtesano',
-        'productos': 'idProducto'
-      }[sheetName] || 'idArtesano';
+        'productos': 'idProducto',
+        'proyectos': 'idProyecto'
+      };
       
+      const idField = idFieldMap[sheetName] || 'id';
       const all = await this.getAll(sheetName);
-      const recordIndex = all.findIndex(item => item[idField] == id);
+      const recordIndex = all.findIndex(item => String(item[idField]) === String(id));
       
       if (recordIndex === -1) {
-        throw new Error(`Registro con ID ${id} no encontrado en ${sheetName}`);
+        throw new Error(`Record ${id} not found in ${sheetName}`);
       }
 
       const rowIndex = recordIndex + 2;
+      
+      // Obtiene sheetId dinámicamente
+      const metadata = await this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId
+      });
+      
+      const sheet = metadata.data.sheets.find(s => 
+        s.properties.title === sheetName
+      );
+      
+      if (!sheet) {
+        throw new Error(`Sheet ${sheetName} not found`);
+      }
+
       await this.sheets.spreadsheets.batchUpdate({
         spreadsheetId: this.spreadsheetId,
         resource: {
           requests: [{
             deleteDimension: {
               range: {
-                sheetId: 0,
+                sheetId: sheet.properties.sheetId,
                 dimension: 'ROWS',
                 startIndex: rowIndex - 1,
                 endIndex: rowIndex
@@ -219,37 +373,38 @@ class SheetsDB {
         }
       });
 
-      console.log(`✅ Registro eliminado de ${sheetName}:`, id);
+      this.invalidateCache(sheetName);
+      console.log(`✅ Deleted ${sheetName}#${id}`);
       return true;
+      
     } catch (error) {
-      console.error(`❌ Error en delete(${id}, ${sheetName}):`, error.message);
+      console.error(`❌ delete(${id}, ${sheetName}):`, error.message);
       throw error;
     }
   }
 
-  // 🔧 MÉTODO DE DEBUG (para verificar configuración)
+  // 🔧 TEST DE CONEXIÓN
   async testConnection() {
     try {
       const connectionInfo = await this.connect();
-      
-      // Intentar leer una celda simple
       const testResponse = await this.sheets.spreadsheets.values.get({
         spreadsheetId: this.spreadsheetId,
-        range: 'artesanos!A1',
+        range: 'artesanos!A1:B1',
       });
 
       return {
         success: true,
-        authMethod: connectionInfo.method,
+        method: connectionInfo.method,
         spreadsheetId: this.spreadsheetId,
-        testRead: testResponse.data.values ? 'OK' : 'Sin datos',
+        testRead: testResponse.data.values ? 'OK' : 'FAILED',
+        cacheSize: this.cache.size,
+        cacheKeys: Array.from(this.cache.keys()),
         timestamp: new Date().toISOString()
       };
     } catch (error) {
       return {
         success: false,
         error: error.message,
-        stack: error.stack,
         timestamp: new Date().toISOString()
       };
     }

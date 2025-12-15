@@ -240,6 +240,23 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* Error message */
+        .error-message {
+            text-align: center;
+            color: var(--danger);
+            padding: 2rem;
+        }
+
+        .error-message button {
+            margin-left: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
     </style>
 </head>
 
@@ -306,134 +323,142 @@
     </aside>
 
     <!-- Hero Section with Video Background -->
-<section class="hero" id="inicio">
-  <div class="hero-background">
-    <video class="hero-video" autoplay muted loop playsinline poster="/assets/hero-fallback.jpg">
-      <source src="https://www.pexels.com/download/video/19312831/" type="video/mp4">
-      Tu navegador no soporta video HTML5.
-    </video>
-  </div>
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <div class="hero-badge" data-aos="fade-down" data-aos-delay="200">
-      PATRIMONIO BIOCULTURAL TEXTIL INDÍGENA
-    </div>
-    <h1 class="logo logo-muthiara" data-aos="fade-up" data-aos-delay="400">Patac</h1>
-    <p class="tagline" data-aos="fade-up" data-aos-delay="600">El Tejido Cultural de México</p>
-    <p class="description" data-aos="fade-up" data-aos-delay="800">
-      Somos una cooperativa especializada en la preservación del patrimonio biocultural textil de pueblos
-      originarios en riesgo de desaparecer. Operamos como incubadora empresarial social que brinda
-      acompañamiento integral a artesanos indígenas, combinando educación para la vida, comercio justo y
-      empoderamiento comunitario.
-    </p>
-    <div class="hero-buttons" data-aos="fade-up" data-aos-delay="1000">
-      <a href="proyectos.html" class="btn btn-primary">
-        <i class="fas fa-hands-helping mr-3"></i>Apoya un Proyecto
-      </a>
-      <a href="artesanos.html" class="btn btn-secondary">
-        <i class="fas fa-users mr-3"></i>Conoce a los Artesanos
-      </a>
-    </div>
-  </div>
-</section>
+    <section class="hero" id="inicio">
+        <div class="hero-background">
+            <video class="hero-video" autoplay muted loop playsinline poster="/assets/hero-fallback.jpg">
+                <source src="https://www.pexels.com/download/video/19312831/" type="video/mp4">
+                Tu navegador no soporta video HTML5.
+            </video>
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge" data-aos="fade-down" data-aos-delay="200">
+                PATRIMONIO BIOCULTURAL TEXTIL INDÍGENA
+            </div>
+            <h1 class="logo logo-muthiara" data-aos="fade-up" data-aos-delay="400">Patac</h1>
+            <p class="tagline" data-aos="fade-up" data-aos-delay="600">El Tejido Cultural de México</p>
+            <p class="description" data-aos="fade-up" data-aos-delay="800">
+                Somos una cooperativa especializada en la preservación del patrimonio biocultural textil de pueblos
+                originarios en riesgo de desaparecer. Operamos como incubadora empresarial social que brinda
+                acompañamiento integral a artesanos indígenas, combinando educación para la vida, comercio justo y
+                empoderamiento comunitario.
+            </p>
+            <div class="hero-buttons" data-aos="fade-up" data-aos-delay="1000">
+                <a href="proyectos.html" class="btn btn-primary">
+                    <i class="fas fa-hands-helping mr-3"></i>Apoya un Proyecto
+                </a>
+                <a href="artesanos.html" class="btn btn-secondary">
+                    <i class="fas fa-users mr-3"></i>Conoce a los Artesanos
+                </a>
+            </div>
+        </div>
+    </section>
 
     <!-- Misión, Visión y Objetivos Section -->
-   <section class="mission section mission-biocultural-wrap" id="mision" data-aos="fade-up">
-    <div class="container">
-        <div class="section-header">
-            <h2>Nuestra Misión, Visión y Objetivos</h2>
-            <p>El compromiso de PATAC México con el patrimonio cultural indígena</p>
-            <div class="section-badge" style="margin: 1rem auto; display: inline-block;">✦ Tejido Cultural 2025 ✦</div>
-        </div>
-        
-        <div class="contenedor-cards">
-            <article class="card-biocultural" data-tejido="tenango" data-aos="fade-up" data-aos-delay="100">
-                <header class="cabeza-huipil">
-                    <svg class="icono-nahual-svg" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--grana-nocheztli)" stroke-width="3"/>
-                        <circle cx="50" cy="50" r="15" fill="var(--caracol-purpura)"/>
-                        <path d="M50 5 L50 95 M5 50 L95 50" stroke="var(--tierra-tepetate)" stroke-width="2"/>
-                    </svg>
-                    <h3>MISIÓN</h3>
-                    <span class="subtitulo-tejido">Bordado Tenango</span>
-                </header>
-                <div class="cuerpo-card">
-                    <p class="texto-principal">
-                        Contribuir a la preservación del <strong>patrimonio biocultural</strong> textil, promoviendo su valoración como expresión viva de identidad.
-                    </p>
-                    <ul class="lista-valores">
-                        <li>Soberanía biocultural</li>
-                        <li>Equidad tejida a mano</li>
-                    </ul>
+    <section class="mission section mission-biocultural-wrap" id="mision" data-aos="fade-up">
+        <div class="container">
+            <div class="section-header">
+                <h2>Nuestra Misión, Visión y Objetivos</h2>
+                <p>El compromiso de PATAC México con el patrimonio cultural indígena</p>
+                <div class="section-badge" style="margin: 1rem auto; display: inline-block;">✦ Tejido Cultural 2025 ✦
                 </div>
-                <footer class="remate-textil">
-                    <div class="hilatura-triple">
-                        <span class="hilo" style="background: var(--grana-nocheztli)"></span>
-                        <span class="hilo" style="background: var(--pericon-dorado)"></span>
-                    </div>
-                    <small>📍 Hidalgo</small>
-                </footer>
-            </article>
+            </div>
 
-            <article class="card-biocultural" data-tejido="tlahui" data-aos="fade-up" data-aos-delay="200">
-                <header class="cabeza-huipil">
-                    <svg class="icono-nahual-svg" viewBox="0 0 100 100">
-                        <polygon points="50,10 90,70 10,70" fill="none" stroke="var(--turquesa-cenote)" stroke-width="3"/>
-                        <circle cx="50" cy="50" r="8" fill="var(--pericon-dorado)"/>
-                    </svg>
-                    <h3>VISIÓN</h3>
-                    <span class="subtitulo-tejido">Tejido Mixe</span>
-                </header>
-                <div class="cuerpo-card">
-                    <p class="texto-principal">
-                        Ser el referente en la <strong>revitalización del textil</strong> originario, conectando comunidades con mercados justos y empoderando nuevas generaciones.
-                    </p>
-                    <ul class="lista-valores">
-                        <li>Geometría sagrada</li>
-                        <li>Innovación con raíces</li>
-                    </ul>
-                </div>
-                <footer class="remate-textil">
-                    <div class="hilatura-triple">
-                        <span class="hilo" style="background: var(--turquesa-cenote)"></span>
-                        <span class="hilo" style="background: var(--tierra-tepetate)"></span>
+            <div class="contenedor-cards">
+                <article class="card-biocultural" data-tejido="tenango" data-aos="fade-up" data-aos-delay="100">
+                    <header class="cabeza-huipil">
+                        <svg class="icono-nahual-svg" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--grana-nocheztli)"
+                                stroke-width="3" />
+                            <circle cx="50" cy="50" r="15" fill="var(--caracol-purpura)" />
+                            <path d="M50 5 L50 95 M5 50 L95 50" stroke="var(--tierra-tepetate)" stroke-width="2" />
+                        </svg>
+                        <h3>MISIÓN</h3>
+                        <span class="subtitulo-tejido">Bordado Tenango</span>
+                    </header>
+                    <div class="cuerpo-card">
+                        <p class="texto-principal">
+                            Contribuir a la preservación del <strong>patrimonio biocultural</strong> textil, promoviendo
+                            su valoración como expresión viva de identidad.
+                        </p>
+                        <ul class="lista-valores">
+                            <li>Soberanía biocultural</li>
+                            <li>Equidad tejida a mano</li>
+                        </ul>
                     </div>
-                    <small>📍 Oaxaca</small>
-                </footer>
-            </article>
+                    <footer class="remate-textil">
+                        <div class="hilatura-triple">
+                            <span class="hilo" style="background: var(--grana-nocheztli)"></span>
+                            <span class="hilo" style="background: var(--pericon-dorado)"></span>
+                        </div>
+                        <small>📍 Hidalgo</small>
+                    </footer>
+                </article>
 
-            <article class="card-biocultural" data-tejido="chiapaneco" data-aos="fade-up" data-aos-delay="300">
-                <header class="cabeza-huipil">
-                    <svg class="icono-nahual-svg" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="20" fill="none" stroke="var(--magenta-rebozo)" stroke-width="3"/>
-                        <path d="M50 10 L55 25 L70 30 L55 35 L50 50 L45 35 L30 30 L45 25 Z" fill="var(--pericon-dorado)"/>
-                    </svg>
-                    <h3>OBJETIVOS</h3>
-                    <span class="subtitulo-tejido">Jaspeado Maya</span>
-                </header>
-                <div class="cuerpo-card">
-                    <p class="texto-principal">
-                        Garantizar la <strong>sostenibilidad</strong> mediante difusión estratégica, comercialización y formación educativa integral.
-                    </p>
-                    <ul class="lista-valores">
-                        <li>Comunalidad</li>
-                        <li>Transparencia</li>
-                    </ul>
-                </div>
-                <footer class="remate-textil">
-                    <div class="hilatura-triple">
-                        <span class="hilo" style="background: var(--magenta-rebozo)"></span>
-                        <span class="hilo" style="background: var(--quetzal-verde)"></span>
+                <article class="card-biocultural" data-tejido="tlahui" data-aos="fade-up" data-aos-delay="200">
+                    <header class="cabeza-huipil">
+                        <svg class="icono-nahual-svg" viewBox="0 0 100 100">
+                            <polygon points="50,10 90,70 10,70" fill="none" stroke="var(--turquesa-cenote)"
+                                stroke-width="3" />
+                            <circle cx="50" cy="50" r="8" fill="var(--pericon-dorado)" />
+                        </svg>
+                        <h3>VISIÓN</h3>
+                        <span class="subtitulo-tejido">Tejido Mixe</span>
+                    </header>
+                    <div class="cuerpo-card">
+                        <p class="texto-principal">
+                            Ser el referente en la <strong>revitalización del textil</strong> originario, conectando
+                            comunidades con mercados justos y empoderando nuevas generaciones.
+                        </p>
+                        <ul class="lista-valores">
+                            <li>Geometría sagrada</li>
+                            <li>Innovación con raíces</li>
+                        </ul>
                     </div>
-                    <small>📍 Chiapas</small>
-                </footer>
-            </article>
+                    <footer class="remate-textil">
+                        <div class="hilatura-triple">
+                            <span class="hilo" style="background: var(--turquesa-cenote)"></span>
+                            <span class="hilo" style="background: var(--tierra-tepetate)"></span>
+                        </div>
+                        <small>📍 Oaxaca</small>
+                    </footer>
+                </article>
+
+                <article class="card-biocultural" data-tejido="chiapaneco" data-aos="fade-up" data-aos-delay="300">
+                    <header class="cabeza-huipil">
+                        <svg class="icono-nahual-svg" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="20" fill="none" stroke="var(--magenta-rebozo)"
+                                stroke-width="3" />
+                            <path d="M50 10 L55 25 L70 30 L55 35 L50 50 L45 35 L30 30 L45 25 Z"
+                                fill="var(--pericon-dorado)" />
+                        </svg>
+                        <h3>OBJETIVOS</h3>
+                        <span class="subtitulo-tejido">Jaspeado Maya</span>
+                    </header>
+                    <div class="cuerpo-card">
+                        <p class="texto-principal">
+                            Garantizar la <strong>sostenibilidad</strong> mediante difusión estratégica,
+                            comercialización y formación educativa integral.
+                        </p>
+                        <ul class="lista-valores">
+                            <li>Comunalidad</li>
+                            <li>Transparencia</li>
+                        </ul>
+                    </div>
+                    <footer class="remate-textil">
+                        <div class="hilatura-triple">
+                            <span class="hilo" style="background: var(--magenta-rebozo)"></span>
+                            <span class="hilo" style="background: var(--quetzal-verde)"></span>
+                        </div>
+                        <small>📍 Chiapas</small>
+                    </footer>
+                </article>
+            </div>
+            <div class="text-center mt-8">
+                <a href="nosotros.html" class="btn btn-outline">Ver Manifiesto Completo</a>
+            </div>
         </div>
-        <div class="text-center mt-8">
-            <a href="nosotros.html" class="btn btn-outline">Ver Manifiesto Completo</a>
-        </div>
-    </div>
-</section>
+    </section>
 
     <!-- Stats Section - Impacto Dinámico -->
     <section class="stats section" id="impacto" data-aos="fade-up">
@@ -442,31 +467,8 @@
                 <h2 style="color: var(--gold);">Nuestro Impacto</h2>
                 <p>Transformando vidas y preservando culturas en México</p>
             </div>
-            <div class="stats-grid">
-                <div class="stat-item" data-aos="zoom-in" data-aos-delay="100">
-                    <div class="stat-number" data-target="500">0</div>
-                    <div class="stat-label">Artesanos Apoyados</div>
-                    <p class="stat-description">Más de 500 artesanos han recibido apoyo integral a través de nuestros
-                        programas.</p>
-                </div>
-                <div class="stat-item" data-aos="zoom-in" data-aos-delay="200">
-                    <div class="stat-number" data-target="50">0</div>
-                    <div class="stat-label">Comunidades Beneficiadas</div>
-                    <p class="stat-description">Impactamos directamente en más de 50 comunidades indígenas en todo
-                        México.</p>
-                </div>
-                <div class="stat-item" data-aos="zoom-in" data-aos-delay="300">
-                    <div class="stat-number" data-target="15">0</div>
-                    <div class="stat-label">Estados de la República</div>
-                    <p class="stat-description">Nuestra presencia abarca 15 estados, preservando diversidad cultural.
-                    </p>
-                </div>
-                <div class="stat-item" data-aos="zoom-in" data-aos-delay="400">
-                    <div class="stat-number" data-target="100">0</div>
-                    <div class="stat-label">Mil Personas Impactadas</div>
-                    <p class="stat-description">Más de 100,000 personas beneficiadas indirectamente por nuestras
-                        iniciativas.</p>
-                </div>
+            <div class="stats-grid" id="stats-container">
+                <div class="loading-spinner"></div>
             </div>
             <div class="text-center mt-8">
                 <a href="transparencia.html" class="btn btn-outline-light">Ver reporte completo</a>
@@ -476,65 +478,70 @@
 
     <!-- Actividades Principales Section -->
     <section class="features section" id="actividades" data-aos="fade-up">
-    <div class="container">
-        <div class="section-header">
-            <h2>Nuestras Actividades Principales</h2>
-            <p>Iniciativas integradas que fortalecen a artesanos y preservan tradiciones ancestrales</p>
-        </div>
-        
-        <div class="activities-list-container">
-            <div class="activities-nav">
-                <i class="fas fa-seedling" title="Crecimiento"></i>
-                <i class="fas fa-hands-helping" title="Comunidad"></i>
-                <i class="fas fa-globe-americas" title="Impacto"></i>
+        <div class="container">
+            <div class="section-header">
+                <h2>Nuestras Actividades Principales</h2>
+                <p>Iniciativas integradas que fortalecen a artesanos y preservan tradiciones ancestrales</p>
             </div>
 
-            <div class="list">
-                <div class="activity-item" data-index="1">
-                    <div class="activity-content">
-                        <h3>Turismo Rural y Experiencias</h3>
-                        <p>Promoción de rutas culturales que conectan visitantes con el arte textil, generando ingresos directos.</p>
-                    </div>
+            <div class="activities-list-container">
+                <div class="activities-nav">
+                    <i class="fas fa-seedling" title="Crecimiento"></i>
+                    <i class="fas fa-hands-helping" title="Comunidad"></i>
+                    <i class="fas fa-globe-americas" title="Impacto"></i>
                 </div>
-                <div class="activity-item" data-index="2">
-                    <div class="activity-content">
-                        <h3>Talleres y Capacitación Técnica</h3>
-                        <p>Mejora de procesos de producción, conservación textil y control de calidad para artesanos.</p>
+
+                <div class="list">
+                    <div class="activity-item" data-index="1">
+                        <div class="activity-content">
+                            <h3>Turismo Rural y Experiencias</h3>
+                            <p>Promoción de rutas culturales que conectan visitantes con el arte textil, generando
+                                ingresos directos.</p>
+                        </div>
                     </div>
-                </div>
-                <div class="activity-item" data-index="3">
-                    <div class="activity-content">
-                        <h3>DIY - Transmisión de Saberes</h3>
-                        <p>Fomentamos la enseñanza intergeneracional de técnicas ancestrales (telar de cintura, tintes).</p>
+                    <div class="activity-item" data-index="2">
+                        <div class="activity-content">
+                            <h3>Talleres y Capacitación Técnica</h3>
+                            <p>Mejora de procesos de producción, conservación textil y control de calidad para
+                                artesanos.</p>
+                        </div>
                     </div>
-                </div>
-                <div class="activity-item" data-index="4">
-                    <div class="activity-content">
-                        <h3>Comercio Justo y Exportación</h3>
-                        <p>Canales de venta éticos que garantizan el pago justo y abren mercados internacionales.</p>
+                    <div class="activity-item" data-index="3">
+                        <div class="activity-content">
+                            <h3>DIY - Transmisión de Saberes</h3>
+                            <p>Fomentamos la enseñanza intergeneracional de técnicas ancestrales (telar de cintura,
+                                tintes).</p>
+                        </div>
                     </div>
-                </div>
-                <div class="activity-item" data-index="5">
-                    <div class="activity-content">
-                        <h3>Educación Integral para la Vida</h3>
-                        <p>Modelo educativo que incluye alfabetización, finanzas, biología y derechos indígenas.</p>
+                    <div class="activity-item" data-index="4">
+                        <div class="activity-content">
+                            <h3>Comercio Justo y Exportación</h3>
+                            <p>Canales de venta éticos que garantizan el pago justo y abren mercados internacionales.
+                            </p>
+                        </div>
                     </div>
-                </div>
-                <div class="activity-item" data-index="6">
-                    <div class="activity-content">
-                        <h3>Incubación de Empresas Sociales</h3>
-                        <p>Acompañamiento para formalizar cooperativas y emprendimientos sostenibles.</p>
+                    <div class="activity-item" data-index="5">
+                        <div class="activity-content">
+                            <h3>Educación Integral para la Vida</h3>
+                            <p>Modelo educativo que incluye alfabetización, finanzas, biología y derechos indígenas.</p>
+                        </div>
+                    </div>
+                    <div class="activity-item" data-index="6">
+                        <div class="activity-content">
+                            <h3>Incubación de Empresas Sociales</h3>
+                            <p>Acompañamiento para formalizar cooperativas y emprendimientos sostenibles.</p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="text-center mt-8">
-            <h5 class="message" style="color: var(--gray-500); font-size: 0.9rem; margin-top: 1rem;">DESLIZA SOBRE LOS ÍTEMS PARA VER DETALLES</h5>
-            <a href="voluntariado.html" class="btn btn-primary mt-4">Únete a nuestras actividades</a>
+            <div class="text-center mt-8">
+                <h5 class="message" style="color: var(--gray-500); font-size: 0.9rem; margin-top: 1rem;">DESLIZA SOBRE
+                    LOS ÍTEMS PARA VER DETALLES</h5>
+                <a href="voluntariado.html" class="btn btn-primary mt-4">Únete a nuestras actividades</a>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 
     <!-- Artesanos Section - MODIFIED: Now displays 3 random artesanos -->
     <section class="artesanos section" id="artesanos" data-aos="fade-up">
@@ -679,45 +686,46 @@
 
     <!-- Reconocimientos Section -->
     <section class="reconocimientos-section section" id="reconocimientos" style="background-color: #f9f9f9;">
-    <div class="container">
-        <div class="section-header">
-            <h2>Reconocimientos e Instituciones Aliadas</h2>
-            <p>PATAC México ha sido respaldada por importantes instituciones nacionales e internacionales</p>
+        <div class="container">
+            <div class="section-header">
+                <h2>Reconocimientos e Instituciones Aliadas</h2>
+                <p>PATAC México ha sido respaldada por importantes instituciones nacionales e internacionales</p>
+            </div>
+
+            <div class="reconocimientos-wrap">
+                <div class="card-material" data-aos="zoom-in">
+                    <div class="card-material-icon"><i class="material-icons md-36">school</i></div>
+                    <p class="title">IPN</p>
+                    <p class="text">Instituto Politécnico Nacional: Origen del modelo PATAC vía investigación doctoral.
+                    </p>
+                </div>
+
+                <div class="card-material" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="card-material-icon"><i class="material-icons md-36">public</i></div>
+                    <p class="title">McGill & Georgetown</p>
+                    <p class="text">Apoyo académico internacional y reconocimiento a iniciativas educativas.</p>
+                </div>
+
+                <div class="card-material" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="card-material-icon"><i class="material-icons md-36">menu_book</i></div>
+                    <p class="title">Harvard Business</p>
+                    <p class="text">Publicación de casos de estudio sobre nuestro modelo de impacto social.</p>
+                </div>
+
+                <div class="card-material" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="card-material-icon"><i class="material-icons md-36">emoji_objects</i></div>
+                    <p class="title">Wadhwani Foundation</p>
+                    <p class="text">Impulso estratégico a nuestras iniciativas de emprendimiento.</p>
+                </div>
+
+                <div class="card-material" data-aos="zoom-in" data-aos-delay="400">
+                    <div class="card-material-icon"><i class="material-icons md-36">nature_people</i></div>
+                    <p class="title">Natoure</p>
+                    <p class="text">Reconocimiento como organización innovadora en turismo biocultural.</p>
+                </div>
+            </div>
         </div>
-        
-        <div class="reconocimientos-wrap">
-            <div class="card-material" data-aos="zoom-in">
-                <div class="card-material-icon"><i class="material-icons md-36">school</i></div>
-                <p class="title">IPN</p>
-                <p class="text">Instituto Politécnico Nacional: Origen del modelo PATAC vía investigación doctoral.</p>
-            </div>
-
-            <div class="card-material" data-aos="zoom-in" data-aos-delay="100">
-                <div class="card-material-icon"><i class="material-icons md-36">public</i></div>
-                <p class="title">McGill & Georgetown</p>
-                <p class="text">Apoyo académico internacional y reconocimiento a iniciativas educativas.</p>
-            </div>
-
-            <div class="card-material" data-aos="zoom-in" data-aos-delay="200">
-                <div class="card-material-icon"><i class="material-icons md-36">menu_book</i></div>
-                <p class="title">Harvard Business</p>
-                <p class="text">Publicación de casos de estudio sobre nuestro modelo de impacto social.</p>
-            </div>
-
-            <div class="card-material" data-aos="zoom-in" data-aos-delay="300">
-                <div class="card-material-icon"><i class="material-icons md-36">emoji_objects</i></div>
-                <p class="title">Wadhwani Foundation</p>
-                <p class="text">Impulso estratégico a nuestras iniciativas de emprendimiento.</p>
-            </div>
-
-            <div class="card-material" data-aos="zoom-in" data-aos-delay="400">
-                <div class="card-material-icon"><i class="material-icons md-36">nature_people</i></div>
-                <p class="title">Natoure</p>
-                <p class="text">Reconocimiento como organización innovadora en turismo biocultural.</p>
-            </div>
-        </div>
-    </div>
-</section>
+    </section>
 
     <!-- Contacto Section -->
     <section class="section" id="contacto" data-aos="fade-up">
@@ -949,6 +957,68 @@
                 startTypingEffect();
             }, 1500);
 
+            // ==================== UTILIDADES ====================
+            const shuffleArray = (array) => {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            };
+
+            // ==================== FETCH ESTADÍSTICAS (DINÁMICO) ====================
+            async function loadEstadisticas() {
+                try {
+                    const response = await fetch(`${API_BASE}/estadisticas`);
+                    const stats = await response.json();
+                    renderEstadisticas(stats);
+                } catch (error) {
+                    console.error('Error cargando estadísticas:', error);
+                    // Fallback a datos estáticos si falla la API
+                    renderEstadisticasFallback();
+                }
+            }
+
+            function renderEstadisticas(stats) {
+                const container = document.getElementById('stats-container');
+                container.innerHTML = `
+                    <div class="stat-item" data-aos="zoom-in" data-aos-delay="100">
+                        <div class="stat-number" data-target="${stats.totalArtesanos}">0</div>
+                        <div class="stat-label">Artesanos Apoyados</div>
+                        <p class="stat-description">Más de ${stats.totalArtesanos} artesanos han recibido apoyo integral a través de nuestros programas.</p>
+                    </div>
+                    <div class="stat-item" data-aos="zoom-in" data-aos-delay="200">
+                        <div class="stat-number" data-target="${stats.comunidades || 50}">0</div>
+                        <div class="stat-label">Comunidades Beneficiadas</div>
+                        <p class="stat-description">Impactamos directamente en más de ${stats.comunidades || 50} comunidades indígenas en todo México.</p>
+                    </div>
+                    <div class="stat-item" data-aos="zoom-in" data-aos-delay="300">
+                        <div class="stat-number" data-target="${stats.estados || 15}">0</div>
+                        <div class="stat-label">Estados de la República</div>
+                        <p class="stat-description">Nuestra presencia abarca ${stats.estados || 15} estados, preservando diversidad cultural.</p>
+                    </div>
+                    <div class="stat-item" data-aos="zoom-in" data-aos-delay="400">
+                        <div class="stat-number" data-target="${stats.totalProyectos * 1000 || 100000}">0</div>
+                        <div class="stat-label">Personas Impactadas</div>
+                        <p class="stat-description">Más de ${(stats.totalProyectos * 1000 || 100000).toLocaleString()} personas beneficiadas indirectamente por nuestras iniciativas.</p>
+                    </div>
+                `;
+                // Re-inicializar animación de contadores
+                setTimeout(() => {
+                    animateCounters();
+                }, 100);
+            }
+
+            function renderEstadisticasFallback() {
+                renderEstadisticas({
+                    totalArtesanos: 500,
+                    comunidades: 50,
+                    estados: 15,
+                    totalProyectos: 100
+                });
+            }
+
             // ==================== ANIMACIÓN DE CONTADORES ====================
             const animateCounters = () => {
                 const counters = document.querySelectorAll('.stat-number');
@@ -960,10 +1030,10 @@
                     const updateCount = () => {
                         if (current < target) {
                             current += increment;
-                            counter.textContent = Math.ceil(current) + '+';
+                            counter.textContent = Math.ceil(current).toLocaleString() + (target >= 1000 ? '+' : '');
                             setTimeout(updateCount, 10);
                         } else {
-                            counter.textContent = target + '+';
+                            counter.textContent = target.toLocaleString() + (target >= 1000 ? '+' : '');
                         }
                     };
                     updateCount();
@@ -983,16 +1053,6 @@
             if (statsSection) {
                 statsObserver.observe(statsSection);
             }
-
-            // ==================== UTILIDADES ====================
-            const shuffleArray = (array) => {
-                const newArray = [...array];
-                for (let i = newArray.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
-                }
-                return newArray;
-            };
 
             // ==================== FETCH ARTESANOS (3 RANDOM) ====================
             let allArtesanos = [];
@@ -1020,7 +1080,7 @@
                 const selected = shuffled.slice(0, 3);
 
                 // Avoid immediate repetition
-                if (JSON.stringify(selected.map(a => a.id)) === JSON.stringify(currentArtesanos.map(a => a.id))) {
+                if (JSON.stringify(selected.map(a => a.idArtesano)) === JSON.stringify(currentArtesanos.map(a => a.idArtesano))) {
                     return displayRandomArtesanos();
                 }
 
@@ -1066,79 +1126,65 @@
             }
 
             function renderProyectos(proyectos) {
-    const container = document.getElementById('proyectos-container');
-    
-    // Agregamos la clase contenedora de variables al padre si no existe
-    container.classList.add('proyectos-grid-vibrante'); 
+                const container = document.getElementById('proyectos-container');
 
-    container.innerHTML = proyectos.map(proyecto => {
-        // Cálculos de lógica existentes
-        const meta = parseFloat(proyecto.metaEconomica || 0);
-        const recaudado = parseFloat(proyecto.recaudado || 0);
-        const progreso = meta > 0 ? (recaudado / meta) * 100 : 0;
-        const porcentaje = Math.min(progreso, 100).toFixed(0);
-        
-        // Formateo de moneda para visualización
-        const formatMoney = (amount) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(amount);
+                container.innerHTML = proyectos.map(proyecto => {
+                    const meta = parseFloat(proyecto.metaEconomica || 0);
+                    const recaudado = parseFloat(proyecto.recaudado || 0);
+                    const progreso = meta > 0 ? (recaudado / meta) * 100 : 0;
+                    const porcentaje = Math.min(progreso, 100).toFixed(0);
 
-        // Mapeo seguro de datos (fallback si la API no trae técnica o ubicación)
-        const tecnica = proyecto.tecnica || "Textil Tradicional"; 
-        const ubicacion = proyecto.ubicacion || "México";
-        const artesanosCount = proyecto.artesanos ? proyecto.artesanos.length : 1;
+                    const formatMoney = (amount) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(amount);
 
-        return `
-        <div class="card-proyecto-textil">
-            <div class="card-header-visual">
-                <div class="visual-overlay"></div>
-                <img src="${proyecto.urlImagenPrincipal}" alt="${proyecto.nombre}" loading="lazy">
-                
-                <div class="status-badge ${proyecto.status === 'completado' ? 'completado' : 'activo'}">
-                    ${(proyecto.status || 'Activo').toUpperCase()}
-                </div>
+                    const tecnica = proyecto.tecnica || "Textil Tradicional";
+                    const ubicacion = proyecto.ubicacion || "México";
+                    const artesanosCount = proyecto.idArtesano ? 1 : 3; // Fallback si no hay data
 
-                <div class="meta-tags">
-                    <span class="tag-tecnica">
-                        <i class="fas fa-fingerprint"></i> ${tecnica}
-                    </span>
-                </div>
-            </div>
+                    // IMPORTANTE: Usar idProyecto en lugar de _id
+                    const proyectoId = proyecto.idProyecto || proyecto.id;
 
-            <div class="card-content">
-                <h3 class="title">${proyecto.nombre}</h3>
-                <p class="description">${proyecto.descripcion}</p>
+                    return `
+                        <div class="card-proyecto-v2">
+                            <div class="card-proyecto-v2__image">
+                                <img src="${proyecto.urlImagenPrincipal}" alt="${proyecto.nombre}" loading="lazy">
+                                <div class="card-proyecto-v2__badge ${proyecto.status === 'completado' ? 'card-proyecto-v2__badge--completado' : ''}">
+                                    ${proyecto.status === 'completado' ? 'Completado' : 'Activo'}
+                                </div>
+                            </div>
 
-                <div class="meta-info">
-                    <div class="meta-item">
-                        <i class="fas fa-map-marker-alt text-accent"></i>
-                        <span>${ubicacion}</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fa-solid fa-user-group text-primary"></i>
-                        <span>${artesanosCount} artesanos</span>
-                    </div>
-                </div>
+                            <div class="card-proyecto-v2__content">
+                                <h3 class="card-proyecto-v2__title">${proyecto.nombre}</h3>
+                                <p class="card-proyecto-v2__description">${proyecto.descripcion}</p>
 
-                <div class="card-footer-project">
-                    <div class="progress-info">
-                        <span class="progress-raised">${formatMoney(recaudado)}</span>
-                        <span class="progress-goal">de ${formatMoney(meta)}</span>
-                    </div>
-                    <div class="progress-bar-textil">
-                        <div class="bar" style="width: ${porcentaje}%;"></div>
-                    </div>
-                    <a href="ver-proyecto.html?id=${proyecto._id || proyecto.id}" class="btn btn-primary w-full" style="width:100%; text-align:center; display:block;">Ver Proyecto</a>
-                </div>
-            </div>
-            
-            <div class="card-remate-textil">
-                <div class="hilo-patriotico"></div>
-                <div class="hilo-patriotico"></div>
-                <div class="hilo-patriotico"></div>
-            </div>
-        </div>
-        `;
-    }).join('');
-}
+                                <div class="card-proyecto-v2__meta">
+                                    <div class="card-proyecto-v2__meta-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>${ubicacion}</span>
+                                    </div>
+                                    <div class="card-proyecto-v2__meta-item">
+                                        <i class="fas fa-users"></i>
+                                        <span>${artesanosCount} artesanos</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-proyecto-v2__progress">
+                                    <div class="card-proyecto-v2__progress-header">
+                                        <span class="card-proyecto-v2__progress-raised">${formatMoney(recaudado)}</span>
+                                        <span class="card-proyecto-v2__progress-goal">de ${formatMoney(meta)}</span>
+                                    </div>
+                                    <div class="card-proyecto-v2__progress-bar">
+                                        <div class="card-proyecto-v2__progress-fill" style="width: ${porcentaje}%;"></div>
+                                    </div>
+                                </div>
+
+                                <a href="proyectos.html#proyecto-${proyectoId}" class="card-proyecto-v2__button">
+                                    Ver Proyecto Completo
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
 
             // ==================== FETCH VOLUNTARIOS ====================
             async function loadVoluntarios() {
@@ -1239,7 +1285,7 @@
                 try {
                     const response = await fetch(`${API_BASE}/articulosBlog`);
                     const data = await response.json();
-                    const articulosRecientes = data.articulosBlogs
+                    const articulosRecientes = data.articulos
                         .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
                         .slice(0, 3);
                     renderBlog(articulosRecientes);
@@ -1377,6 +1423,7 @@
             });
 
             // ==================== INICIALIZAR TODO ====================
+            loadEstadisticas(); // NUEVO: Cargar stats dinámicos
             loadArtesanos();
             loadProyectos();
             loadVoluntarios();

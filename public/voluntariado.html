@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +17,7 @@
     <!-- Stylesheet -->
     <link rel="stylesheet" href="styles.css">
     
-    <!-- EMBEDDED CSS IMPROVEMENTS -->
+    <!-- EMBEDDED CSS ESTILOS ÚNICOS DE ESTA PÁGINA -->
     <style>
         /* =============================================
            QUICK NAVIGATION (SIDEBAR) - COHERENTE CON INDEX
@@ -461,6 +460,59 @@
             overflow: hidden;
             clip: rect(0,0,0,0);
             border: 0;
+        }
+
+        /* ESTILOS PARA EL GRID DE VOLUNTARIOS */
+        .volunteer-profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .volunteer-profile-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+        }
+
+        .volunteer-profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-600);
+        }
+
+        .spinner-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(74, 144, 226, 0.2);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: var(--error);
+            text-align: center;
+            padding: 2rem;
         }
     </style>
 </head>
@@ -937,7 +989,47 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
         // ============================================
-        // INICIALIZACIÓN Y CONFIGURACIÓN GLOBAL
+        // CONFIGURACIÓN DE API Y CACHÉ (DEL TEST)
+        // ============================================
+        const API_BASE_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+            ? 'http://localhost:3000/api'
+            : '/api';
+
+        const CACHE_KEY_VOLUNTARIOS = 'patac_voluntarios_v3';
+        const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
+        const PLACEHOLDER_IMG = 'https://via.placeholder.com/300x200?text=Voluntario';
+
+        // ============================================
+        // FUNCIONES DE UTILIDAD (DEL TEST)
+        // ============================================
+        const sanitize = (val, def = 'No disponible') => 
+            (val === null || val === undefined || val === '' || val === 'null') ? def : String(val).trim();
+
+        const sanitizeNum = (val, def = 0) => {
+            const n = parseInt(val);
+            return isNaN(n) ? def : n;
+        };
+
+        const getImage = (url) => {
+            if (!url || url === '' || url.includes('placeholder')) return PLACEHOLDER_IMG;
+            try { new URL(url); return url; } catch { return PLACEHOLDER_IMG; }
+        };
+
+        const handleImgError = (img) => {
+            if (!img.dataset.handled) {
+                img.dataset.handled = 'true';
+                img.src = PLACEHOLDER_IMG;
+            }
+        };
+
+        // ============================================
+        // ESTADO GLOBAL
+        // ============================================
+        let todosLosVoluntarios = [];
+        let voluntariosFiltrados = [];
+
+        // ============================================
+        // INICIALIZACIÓN
         // ============================================
         document.addEventListener('DOMContentLoaded', () => {
             // Inicializar AOS
@@ -947,8 +1039,19 @@
                 offset: 50
             });
 
-            // CONSTANTES
-            const API_BASE = '/api';
+            // Cargar voluntarios
+            cargarVoluntarios();
+
+            // Inicializar navegación y efectos
+            inicializarNavegacion();
+            inicializarFAQ();
+            inicializarScrollEffects();
+        });
+
+        // ============================================
+        // NAVEGACIÓN MÓVIL Y QUICK NAV
+        // ============================================
+        function inicializarNavegacion() {
             const DOM = {
                 navToggle: document.getElementById('navToggle'),
                 navSidebar: document.getElementById('navSidebar'),
@@ -956,88 +1059,69 @@
                 navOverlay: document.getElementById('navOverlay')
             };
 
-            // ============================================
-            // NAVEGACIÓN MÓVIL
-            // ============================================
             function toggleMobileMenu() {
                 DOM.navSidebar.classList.add('active');
                 DOM.navOverlay.classList.add('active');
-                DOM.navToggle?.classList.add('active');
-                DOM.navToggle?.setAttribute('aria-expanded', 'true');
+                if (DOM.navToggle) DOM.navToggle.setAttribute('aria-expanded', 'true');
             }
 
             function closeMobileMenu() {
                 DOM.navSidebar.classList.remove('active');
                 DOM.navOverlay.classList.remove('active');
-                DOM.navToggle?.classList.remove('active');
-                DOM.navToggle?.setAttribute('aria-expanded', 'false');
+                if (DOM.navToggle) DOM.navToggle.setAttribute('aria-expanded', 'false');
             }
 
             DOM.navToggle?.addEventListener('click', toggleMobileMenu);
             DOM.navSidebarClose?.addEventListener('click', closeMobileMenu);
             DOM.navOverlay?.addEventListener('click', closeMobileMenu);
 
-            // ============================================
-            // QUICK NAVIGATION & SCROLLSPY
-            // ============================================
+            // Quick Navigation & ScrollSpy
             const quickNavLinks = document.querySelectorAll('.quick-nav-link');
             const sections = document.querySelectorAll('.section');
 
-            function onScroll() {
+            window.addEventListener('scroll', () => {
                 const scrollPosition = window.scrollY + window.innerHeight / 2;
-                
                 sections.forEach(section => {
-                    const sectionTop = section.offsetTop;
-                    const sectionHeight = section.offsetHeight;
-                    const sectionId = section.getAttribute('id');
-                    
-                    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                    if (scrollPosition >= section.offsetTop && scrollPosition < section.offsetTop + section.offsetHeight) {
                         quickNavLinks.forEach(link => {
                             link.classList.remove('active');
-                            if (link.dataset.section === sectionId) {
+                            if (section.id && link.dataset.section === section.id) {
                                 link.classList.add('active');
                             }
                         });
                     }
                 });
-            }
+            });
 
-            window.addEventListener('scroll', onScroll);
-            
-            // Smooth scroll for anchor links
+            // Smooth scroll
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 anchor.addEventListener('click', function(e) {
                     const href = this.getAttribute('href');
-                    if (href !== '#' && href.length > 1) {
+                    if (href !== '#') {
                         e.preventDefault();
                         const target = document.querySelector(href);
-                        if (target) {
-                            target.scrollIntoView({ behavior: 'smooth' });
-                            // Cerrar menú móvil al hacer clic
-                            closeMobileMenu();
-                        }
+                        if (target) target.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
+        }
 
-            // ============================================
-            // FAQ ACCORDION MEJORADO
-            // ============================================
+        // ============================================
+        // FAQ ACCORDION
+        // ============================================
+        function inicializarFAQ() {
             const faqQuestions = document.querySelectorAll('.faq-question');
 
             faqQuestions.forEach(question => {
                 question.addEventListener('click', () => {
                     const faqItem = question.parentElement;
                     const isActive = faqItem.classList.contains('active');
-                    const answer = question.nextElementSibling;
-                    const icon = question.querySelector('i');
 
-                    // Cerrar todos los demás
+                    // Cerrar todos
                     document.querySelectorAll('.faq-item').forEach(item => {
                         if (item !== faqItem) {
                             item.classList.remove('active');
                             item.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-                            item.querySelector('i')?.style.setProperty('transform', 'translateY(-50%) rotate(90deg)');
                         }
                     });
 
@@ -1045,11 +1129,9 @@
                     if (!isActive) {
                         faqItem.classList.add('active');
                         question.setAttribute('aria-expanded', 'true');
-                        icon?.style.setProperty('transform', 'translateY(-50%) rotate(-90deg)');
                     } else {
                         faqItem.classList.remove('active');
                         question.setAttribute('aria-expanded', 'false');
-                        icon?.style.setProperty('transform', 'translateY(-50%) rotate(90deg)');
                     }
                 });
 
@@ -1061,89 +1143,152 @@
                     }
                 });
             });
+        }
 
-            // ============================================
-            // CARGAR VOLUNTARIOS DINÁMICAMENTE
-            // ============================================
-            async function cargarVoluntarios() {
-                const grid = document.getElementById('voluntarios-grid');
-                const loading = document.getElementById('loading-voluntarios');
+        // ============================================
+        // SCROLL EFFECTS
+        // ============================================
+        function inicializarScrollEffects() {
+            window.addEventListener('scroll', () => {
+                const nav = document.querySelector('.nav');
+                if (window.scrollY > 50) nav.classList.add('scrolled');
+                else nav.classList.remove('scrolled');
+            });
+        }
 
-                try {
-                    const response = await fetch(`${API_BASE}/voluntarios`);
-                    if (!response.ok) throw new Error('Error al cargar voluntarios');
-                    
-                    const data = await response.json();
-                    const voluntarios = data.voluntarios || [];
-
-                    loading.style.display = 'none';
-
-                    if (voluntarios.length === 0) {
-                        grid.innerHTML = '<p class="text-center col-span-full">No hay voluntarios para mostrar en este momento.</p>';
-                        return;
-                    }
-
-                    grid.innerHTML = voluntarios.map(vol => `
-                        <div class="volunteer-profile-card" data-aos="fade-up" data-aos-delay="${Math.random() * 200}">
-                            <div class="volunteer-header relative h-48 overflow-hidden">
-                                <img src="${vol.foto || 'https://via.placeholder.com/300x200?text=Voluntario'+Math.random()}" 
-                                     alt="${vol.nombre}" 
-                                     class="w-full h-full object-cover"
-                                     loading="lazy">
-                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                                    <h3 class="text-white font-bold text-xl">${vol.nombre}</h3>
-                                    <span class="text-gold text-sm font-semibold uppercase tracking-wider">${vol.area || 'Voluntario'}</span>
-                                </div>
-                            </div>
-                            <div class="p-6">
-                                <p class="text-gray-600 text-sm italic mb-4">"${vol.testimonio || 'Contribuyendo a un México mejor.'}"</p>
-                                <div class="border-t border-gray-200 pt-4 mt-4">
-                                    <p class="text-xs text-gray-500 font-bold uppercase mb-2">Proyecto Actual:</p>
-                                    <p class="text-sm text-primary font-medium">${vol.proyectoActual || 'Proyectos generales'}</p>
-                                </div>
-                                <div class="flex justify-between items-center mt-4 text-xs text-gray-400">
-                                    <span><i class="fas fa-clock mr-1"></i> ${vol.horasContribuidas || 0} horas</span>
-                                    <span><i class="fas fa-calendar mr-1"></i> Desde ${vol.fechaInicio || '2023'}</span>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-
-                } catch (error) {
-                    console.error('Error cargando voluntarios:', error);
-                    loading.innerHTML = '<p class="error-message text-center">Error al cargar los voluntarios. <button onclick="cargarVoluntarios()" class="btn btn-sm btn-primary mt-2">Reintentar</button></p>';
+        // ============================================
+        // CARGAR VOLUNTARIOS (LÓGICA DEL TEST)
+        // ============================================
+        async function cargarVoluntarios() {
+            const grid = document.getElementById('voluntarios-grid');
+            const loading = document.getElementById('loading-voluntarios');
+            
+            // Intentar cargar desde caché primero
+            const cached = localStorage.getItem(CACHE_KEY_VOLUNTARIOS);
+            if (cached) {
+                const { data, ts } = JSON.parse(cached);
+                if (Date.now() - ts < CACHE_DURATION) {
+                    console.log('✅ Voluntarios cargados desde caché');
+                    todosLosVoluntarios = data;
+                    renderizarVoluntarios(data);
+                    return;
                 }
             }
 
-            // ============================================
-            // EFFECTS & ENHANCEMENTS
-            // ============================================
-            
-            // Navbar scroll effect
-            window.addEventListener('scroll', () => {
-                const nav = document.querySelector('.nav');
-                if (window.scrollY > 50) {
-                    nav.classList.add('scrolled');
-                } else {
-                    nav.classList.remove('scrolled');
-                }
-            });
+            loading.style.display = 'block';
 
-            // Inicializar todo
-            cargarVoluntarios();
-        });
+            try {
+                // Abort controller para timeout
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-        // ============================================
-        // SERVICE WORKER (OPTIONAL PERFORMANCE BOOST)
-        // ============================================
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(() => {
-                    console.log('Service Worker no es necesario para esta página');
+                const response = await fetch(`${API_BASE_URL}/voluntarios`, { 
+                    signal: controller.signal,
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' }
                 });
-            });
+                
+                clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+                
+                const data = await response.json();
+                if (!data.voluntarios?.length) throw new Error('No hay datos de voluntarios disponibles');
+
+                // Guardar en caché
+                localStorage.setItem(CACHE_KEY_VOLUNTARIOS, JSON.stringify({ 
+                    data: data.voluntarios, 
+                    ts: Date.now() 
+                }));
+
+                todosLosVoluntarios = data.voluntarios;
+                renderizarVoluntarios(data.voluntarios);
+
+            } catch (error) {
+                console.error('❌ Error cargando voluntarios:', error);
+                mostrarErrorVoluntarios();
+            } finally {
+                loading.style.display = 'none';
+            }
         }
+
+        // ============================================
+        // RENDERIZAR VOLUNTARIOS
+        // ============================================
+        function renderizarVoluntarios(voluntarios) {
+            const grid = document.getElementById('voluntarios-grid');
+
+            if (voluntarios.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                        <i class="fas fa-users" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;" aria-hidden="true"></i>
+                        <h3 style="color: var(--primary); margin-bottom: 1rem;">No hay voluntarios para mostrar</h3>
+                        <p style="color: var(--gray-600);">Próximamente más voluntarios se unirán a la causa</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = voluntarios.map((vol, index) => {
+                const nombre = sanitize(vol.nombreCompleto || vol.nombre, 'Voluntario');
+                const area = sanitize(vol.area || vol.especialidad, 'Voluntario');
+                const testimonio = sanitize(vol.testimonio, 'Contribuyendo a un México mejor');
+                const horas = sanitizeNum(vol.horasContribuidas, 0);
+                const fecha = sanitize(vol.fechaIngreso || vol.fechaInicio, '2023');
+                const proyecto = sanitize(vol.idProyectoActual || vol.proyectoActual, 'Proyectos generales');
+                const img = getImage(vol.urlFoto || vol.foto);
+
+                return `
+                    <div class="volunteer-profile-card" data-aos="fade-up" data-aos-delay="${Math.min(index * 50, 400)}">
+                        <div class="volunteer-header relative h-48 overflow-hidden">
+                            <img src="${img}" 
+                                 alt="${nombre}" 
+                                 class="w-full h-full object-cover"
+                                 loading="lazy"
+                                 onerror="handleImgError(this)">
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                                <h3 class="text-white font-bold text-xl">${nombre}</h3>
+                                <span class="text-gold text-sm font-semibold uppercase tracking-wider">${area}</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-gray-600 text-sm italic mb-4">"${testimonio}"</p>
+                            <div class="border-t border-gray-200 pt-4 mt-4">
+                                <p class="text-xs text-gray-500 font-bold uppercase mb-2">Proyecto Actual:</p>
+                                <p class="text-sm text-primary font-medium">${proyecto}</p>
+                            </div>
+                            <div class="flex justify-between items-center mt-4 text-xs text-gray-400">
+                                <span><i class="fas fa-clock mr-1"></i> ${horas} horas</span>
+                                <span><i class="fas fa-calendar mr-1"></i> Desde ${fecha}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================
+        // MOSTRAR ERROR
+        // ============================================
+        function mostrarErrorVoluntarios() {
+            const grid = document.getElementById('voluntarios-grid');
+            grid.innerHTML = `
+                <div class="error-message" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: var(--error); margin-bottom: 1rem;" aria-hidden="true"></i>
+                    <h3 style="color: var(--error); margin-bottom: 1rem;">Error al cargar voluntarios</h3>
+                    <p style="color: var(--gray-600); margin-bottom: 2rem;">Por favor, verifica tu conexión</p>
+                    <button onclick="cargarVoluntarios()" class="btn btn-primary btn-lg" aria-label="Reintentar cargar voluntarios">
+                        <i class="fas fa-redo mr-2" aria-hidden="true"></i> Reintentar
+                    </button>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // HACER FUNCIONES GLOBALES
+        // ============================================
+        window.cargarVoluntarios = cargarVoluntarios;
+        window.handleImgError = handleImgError;
     </script>
 </body>
-
 </html>

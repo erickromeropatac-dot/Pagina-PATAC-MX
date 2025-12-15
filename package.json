@@ -1,18 +1,20 @@
 {
   "name": "patac-api",
-  "version": "1.0.0",
-  "description": "API de PATAC México con Google Sheets",
+  "version": "2.0.0",
+  "description": "API Backend para PATAC México con Google Sheets",
   "main": "api/server.js",
   "scripts": {
+    "dev": "nodemon api/server.js",
     "start": "node api/server.js",
-    "dev": "nodemon api/server.js"
+    "test": "echo \"Sin pruebas configuradas\" && exit 0"
   },
   "engines": {
     "node": ">=18.x"
   },
   "dependencies": {
-    "express": "^4.18.2",
     "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
     "googleapis": "^126.0.0"
   },
   "devDependencies": {
@@ -21,7 +23,8 @@
   "keywords": [
     "patac",
     "artesanos",
-    "google-sheets"
+    "google-sheets",
+    "api"
   ],
   "author": "PATAC México",
   "license": "ISC"
